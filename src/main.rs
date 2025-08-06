@@ -135,3 +135,60 @@ struct Range {
     start: f64,
     end: f64,
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_readfile() {
+        let contents = "1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0\n9.0 10.0 11.0 12.0 13.0 14.0 15.0 16.0";
+        let data = readfile(contents);
+        assert_eq!(data.len(), 2);
+        assert_eq!(data[0].field1, 1.0);
+        assert_eq!(data[1].field8, 16.0);
+    }
+
+    #[test]
+    fn test_validate() {
+        let data = vec![
+            MyData { field1: 5.0, field2: 20.0, field3: 30.0, field4: 10000.0, field5: 5.0, field6: 5.0, field7: 5.0, field8: 5.0 },
+            MyData { field1: 15.0, field2: 50.0, field3: 70.0, field4: 20000.0, field5: 2.0, field6: 2.0, field7: 2.0, field8: 2.0 },
+        ];
+        let ranges = assign_ranges();
+        let valid = validate(data.iter().collect(), &ranges);
+        assert!(valid);
+    }
+
+    #[test]
+    fn test_validate_range() {
+        let range = Range { start: 0.0, end: 10.0 };
+        assert!(validate_range(5.0, &range));
+        assert!(!validate_range(15.0, &range));
+    }
+
+    //will be adjusted to take user input
+    #[test]
+    fn test_assign_ranges() {
+        let ranges = assign_ranges();
+        assert_eq!(ranges.len(), 8);
+        assert_eq!(ranges[0].start, 0.0);
+        assert_eq!(ranges[0].end, 20.0);
+        assert_eq!(ranges[1].start, 10.0);
+        assert_eq!(ranges[1].end, 100.0);
+        assert_eq!(ranges[2].start, 10.0);
+        assert_eq!(ranges[2].end, 100.0);
+        assert_eq!(ranges[3].start, 5000.0);
+        assert_eq!(ranges[3].end, 40000.0);
+        assert_eq!(ranges[4].start, 0.0);
+        assert_eq!(ranges[4].end, 10.0);
+        assert_eq!(ranges[5].start, 0.0);
+        assert_eq!(ranges[5].end, 10.0);
+        assert_eq!(ranges[6].start, 0.0);
+        assert_eq!(ranges[6].end, 10.0);
+        assert_eq!(ranges[7].start, 0.0);
+        assert_eq!(ranges[7].end, 10.0);   
+    }
+
+}
